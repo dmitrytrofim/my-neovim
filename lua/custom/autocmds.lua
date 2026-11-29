@@ -103,9 +103,7 @@ vim.api.nvim_create_autocmd('OptionSet', {
     end
 })
 
--- ------------------------------------------------------------
 -- Терминал: мгновенный выход из terminal-mode по <Esc>
--- ------------------------------------------------------------
 local term_group = vim.api.nvim_create_augroup('TerminalEscFix', {
     clear = true
 })
@@ -125,9 +123,7 @@ vim.api.nvim_create_autocmd('TermOpen', {
     end
 })
 
--- ------------------------------------------------------------
 -- Автообновление файлов при внешних изменениях
--- ------------------------------------------------------------
 local autoread_group = vim.api.nvim_create_augroup('AutoReadReload', {
     clear = true
 })
@@ -171,5 +167,45 @@ vim.api.nvim_create_autocmd('SessionLoadPost', {
     }),
     callback = function()
         vim.cmd('silent! only')
+    end
+})
+
+-- Hover-подсказка при удержании курсора
+vim.api.nvim_create_autocmd("CursorHold", {
+    callback = function()
+        vim.diagnostic.open_float(nil, {
+            focusable = false
+        })
+    end
+})
+
+local inlay_hints_group = vim.api.nvim_create_augroup("DisableInlayHints", {
+    clear = true
+})
+vim.api.nvim_create_autocmd("LspAttach", {
+    group = inlay_hints_group,
+    callback = function(args)
+        vim.lsp.inlay_hint.enable(false, {
+            bufnr = args.buf
+        })
+    end
+})
+
+-- [[ Авто-cd в корень проекта ]]
+-- Заменяет LazyVim-переменную vim.g.root_spec на нативные маркеры.
+local root_markers = {".git", "package.json", "tsconfig.json", "vite.config.ts", "vite.config.js"}
+local project_cwd_group = vim.api.nvim_create_augroup("ProjectRootCwd", {
+    clear = true
+})
+
+vim.api.nvim_create_autocmd({"BufEnter", "BufReadPost", "VimEnter"}, {
+    group = project_cwd_group,
+    callback = function()
+        if vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= "" then
+            local root = vim.fs.root(0, root_markers)
+            if root and root ~= vim.fn.getcwd() then
+                vim.cmd("cd " .. vim.fn.fnameescape(root))
+            end
+        end
     end
 })

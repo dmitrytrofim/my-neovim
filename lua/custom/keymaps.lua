@@ -14,15 +14,6 @@ vim.keymap.set('n', '<F12>', macros.copy_class_to_clipboard, {
     desc = 'Copy class'
 })
 
--- Быстрый возврат на стартовую страницу (dashboard)
-vim.keymap.set('n', '<BS>', function()
-    -- Используем dashboard-nvim, а не snacks
-    vim.fn.chdir(vim.fn.expand('~'))
-    vim.cmd('Dashboard')
-end, {
-    desc = 'Open home'
-})
-
 -- Alt+Shift+h/l — двигать вкладки bufferline
 -- NOTE: в Neovide/Gnome <A-S-h> часто приходит как <A-H>. Проверь :verbose nmap <A-S-h>.
 -- Если не срабатывает — замени на <A-H>/<A-L>.

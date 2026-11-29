@@ -90,11 +90,6 @@ vim.api.nvim_create_autocmd('FileType', {
         vim.opt_local.smartindent = false
         vim.opt_local.autoindent = true
 
-        -- NOTE: определение «проект уже задал отступы» здесь ненадёжно.
-        -- FileType приходит ДО LspAttach/editorconfig, поэтому shiftwidth
-        -- в этот момент ещё дефолтный. Оставляем как было — на перепроверку.
-        -- Vim-way: вынести 2 пробела в ftplugin/javascript.lua (и т.д.),
-        -- либо отдать editorconfig / LSP.
         local current_sw = vim.bo.shiftwidth
         if current_sw == 8 or current_sw == 0 then
             vim.opt_local.expandtab = true

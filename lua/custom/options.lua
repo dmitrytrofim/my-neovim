@@ -45,34 +45,9 @@ end
 vim.opt.path:append({".", "src"})
 vim.opt.suffixesadd:append({".tsx", ".ts", ".jsx", ".js", ".vue", ".json"})
 
--- [[ Диагностика ]]
-vim.diagnostic.config({
-    virtual_text = {
-        spacing = 4,
-        source = "if_many",
-        prefix = "●"
-    },
-    severity_sort = true,
-    float = {
-        border = "rounded",
-        source = "always"
-    }
-})
-
--- Hover-подсказка при удержании курсора
--- ВНИМАНИЕ: в kickstart.nvim уже есть похожий CursorHold для диагностики.
--- Проверьте init.lua. Если дубль — удалите один из блоков.
-vim.api.nvim_create_autocmd("CursorHold", {
-    callback = function()
-        vim.diagnostic.open_float(nil, {
-            focusable = false
-        })
-    end
-})
-
 -- [[ Отзывчивость ]]
 -- updatetime НЕ ставим: kickstart уже выставляет 250 (быстрее ваших 400).
-vim.o.timeoutlen = 50
+vim.o.timeoutlen = 300
 
 -- [[ Файлы ]]
 vim.opt.backupcopy = "yes" -- не пересоздавать файл (для Vite/Webpack watcher'ов)
@@ -81,18 +56,6 @@ vim.opt.mouse = "a"
 
 -- [[ Inlay hints ]]
 vim.lsp.inlay_hint.enable(false)
-
-local inlay_hints_group = vim.api.nvim_create_augroup("DisableInlayHints", {
-    clear = true
-})
-vim.api.nvim_create_autocmd("LspAttach", {
-    group = inlay_hints_group,
-    callback = function(args)
-        vim.lsp.inlay_hint.enable(false, {
-            bufnr = args.buf
-        })
-    end
-})
 
 -- [[ Filetype ]]
 vim.filetype.add({
@@ -108,25 +71,6 @@ vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.softtabstop = 4
 vim.opt.expandtab = true
-
--- [[ Авто-cd в корень проекта ]]
--- Заменяет LazyVim-переменную vim.g.root_spec на нативные маркеры.
-local root_markers = {".git", "package.json", "tsconfig.json", "vite.config.ts", "vite.config.js"}
-local project_cwd_group = vim.api.nvim_create_augroup("ProjectRootCwd", {
-    clear = true
-})
-
-vim.api.nvim_create_autocmd({"BufEnter", "BufReadPost", "VimEnter"}, {
-    group = project_cwd_group,
-    callback = function()
-        if vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= "" then
-            local root = vim.fs.root(0, root_markers)
-            if root and root ~= vim.fn.getcwd() then
-                vim.cmd("cd " .. vim.fn.fnameescape(root))
-            end
-        end
-    end
-})
 
 -- Скрыть '~' на пустых строках и '~' после конца файла (EndOfBuffer)
 vim.opt.fillchars:append{

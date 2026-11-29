@@ -4,14 +4,6 @@ end
 
 vim.pack.add {gh 'nvimdev/dashboard-nvim'}
 
--- Быстрый возврат на стартовую страницу и сброс директории в ~
-vim.keymap.set('n', '<BS>', function()
-    vim.fn.chdir(vim.fn.expand('~'))
-    vim.cmd('Dashboard')
-end, {
-    desc = 'Open home'
-})
-
 require('dashboard').setup {
     theme = 'hyper',
     config = {
@@ -114,4 +106,25 @@ vim.api.nvim_create_autocmd('BufLeave', {
             end)
         end
     end
+})
+
+-- Быстрый возврат на стартовую страницу (dashboard) и закрытие всех сплитов
+vim.keymap.set('n', '<A-BS>', function()
+    local ok, aerial = pcall(require, 'aerial')
+    if ok then
+        aerial.close_all()
+    end
+    vim.cmd('silent! only')
+    vim.fn.chdir(vim.fn.expand('~'))
+    vim.cmd('Dashboard')
+
+    -- Страховка: если Aerial успел переоткрыться при смене буфера, закрываем его после рендера
+    vim.schedule(function()
+        if ok then
+            aerial.close_all()
+        end
+        vim.cmd('silent! only')
+    end)
+end, {
+    desc = 'Open home'
 })
