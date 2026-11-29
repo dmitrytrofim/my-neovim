@@ -157,20 +157,37 @@ require('aerial').setup {
     autojump = false,
 
     keymaps = {
-        ['<LeftRelease>'] = 'actions.jump',
-        ['L'] = function()
+        ['<LeftRelease>'] = function()
             local aerial = require('aerial')
-            aerial.select()
-            aerial.close()
+            local actions = require('aerial.actions')
+            local buf = vim.api.nvim_get_current_buf()
+            local line = vim.fn.line('.')
+
+            if vim.b[buf].last_clicked_line == line then
+                vim.b[buf].last_clicked_line = nil
+                aerial.close()
+            else
+                vim.b[buf].last_clicked_line = line
+                actions.jump.callback()
+            end
+        end,
+        ['l'] = function()
+            local aerial_win = vim.api.nvim_get_current_win()
+            require('aerial').select()
+            if vim.api.nvim_win_is_valid(aerial_win) then
+                vim.api.nvim_set_current_win(aerial_win)
+            end
         end,
         ['<CR>'] = function()
             local aerial = require('aerial')
             aerial.select()
             aerial.close()
         end,
-        ['h'] = 'actions.tree_close',
-        ['l'] = 'actions.tree_open',
-        ['q'] = 'actions.close'
+        ['h'] = function()
+            local aerial = require('aerial')
+            aerial.select()
+            aerial.close()
+        end
     },
 
     close_automatic_events = {'unsupported'},
@@ -179,8 +196,7 @@ require('aerial').setup {
     }
 }
 
--- F4: открыть панель Outline, а при повторном нажатии внутри неё — прыгнуть на выбранную строку и закрыть
-vim.keymap.set('n', '<F4>', function()
+vim.keymap.set('n', '<F2>', function()
     local aerial = require('aerial')
     if vim.bo.filetype == 'aerial' then
         aerial.select()

@@ -277,14 +277,6 @@ vim.keymap.set('n', '<leader>om', ':%s/\\n\\s*//g<CR>:nohlsearch<CR>', {
     desc = '[O]peration: [M]inify file'
 })
 
--- Переключение между буферами
-vim.keymap.set('n', '<F1>', '<cmd>bprevious<cr>', {
-    desc = 'Предыдущий буфер'
-})
-vim.keymap.set('n', '<F2>', '<cmd>bnext<cr>', {
-    desc = 'Следующий буфер'
-})
-
 vim.keymap.set('n', '<C-h>', '<C-w><C-h>', {
     desc = 'Move focus to the left window'
 })

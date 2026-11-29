@@ -7,6 +7,10 @@ vim.pack.add {gh 'folke/which-key.nvim'}
 
 require('which-key').setup {
     preset = "helix",
+    icons = {
+        mappings = vim.g.have_nerd_font,
+        rules = false
+    },
     -- Убираем искусственную задержку перед показом меню
     delay = 0,
 
@@ -22,7 +26,7 @@ require('which-key').setup {
         group = "Find/Format"
     }, {
         "<leader>t",
-        group = "Toggle"
+        group = "Telescope"
     }, {
         "<leader>d",
         group = "Diagnostics"

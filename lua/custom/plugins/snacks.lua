@@ -231,17 +231,20 @@ vim.api.nvim_create_autocmd('BufReadCmd', {
 
 _G.Snacks = snacks
 
--- === ХОТКЕЙ ДЛЯ ДЕРЕВА ===
 vim.keymap.set("n", "<leader>e", function()
     Snacks.explorer()
 end, {
     desc = "Explorer"
 })
-
--- === ХОТКЕЙ ДЛЯ БУФЕРОВ ===
-vim.keymap.set("n", "<leader><leader>", function()
+vim.keymap.set("n", "<F1>", function()
     Snacks.picker.buffers()
 end, {
     desc = "Buffers"
+})
+vim.keymap.set('n', 'H', '<cmd>bprevious<cr>', {
+    desc = 'Предыдущий буфер'
+})
+vim.keymap.set('n', 'L', '<cmd>bnext<cr>', {
+    desc = 'Следующий буфер'
 })
 
