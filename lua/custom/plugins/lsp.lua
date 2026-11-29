@@ -91,10 +91,12 @@ vim.lsp.config('lua_ls', {
             },
             workspace = {
                 checkThirdParty = false,
-                -- Фильтруем папку конфига, чтобы lua_ls не ругался на дубликаты полей
-                library = vim.tbl_filter(function(d)
-                    return not d:match(vim.fn.stdpath('config') .. '/?a?f?t?e?r?')
-                end, vim.api.nvim_get_runtime_file('', true))
+                -- Оставляем только API самого Neovim вместо сканирования 4000+ файлов плагинов
+                library = {vim.env.VIMRUNTIME, '${3rd}/luv/library'}
+            },
+            diagnostics = {
+                -- Не запускать фоновую проверку всего воркспейса по закрытым файлам
+                workspaceDelay = -1
             }
         })
     end,

@@ -6,6 +6,8 @@ if not ok then
     return
 end
 
+_G.Snacks = snacks
+
 -- Открываем пикер проектов напрямую, без создания пустого буфера
 _G.OpenProjects = function()
     Snacks.picker.projects()
@@ -24,31 +26,6 @@ snacks.setup {
     },
     picker = {
         enabled = true,
-        previewers = {
-            file = {
-                max_size = 5 * 1024 * 1024 -- разрешаем превью картинок до 5 МБ
-            }
-        },
-        preview = function(ctx)
-            local path = Snacks.picker.util.path(ctx.item)
-            local ext = path and path:match('%.([^%.]+)$')
-            local img_exts = {
-                png = true,
-                jpg = true,
-                jpeg = true,
-                gif = true,
-                webp = true,
-                bmp = true,
-                ico = true
-            }
-
-            if ext and img_exts[ext:lower()] then
-                return Snacks.picker.preview.cmd({'chafa', '--format=symbols',
-                                                  '--symbols=block+border+space-wide-inverted',
-                                                  '--size=' .. ctx.win:width() .. 'x' .. ctx.win:height(), path}, ctx)
-            end
-            return Snacks.picker.preview.file(ctx)
-        end,
         win = {
             list = {
                 keys = {
@@ -228,8 +205,6 @@ vim.api.nvim_create_autocmd('BufReadCmd', {
         end)
     end
 })
-
-_G.Snacks = snacks
 
 vim.keymap.set("n", "<leader>e", function()
     Snacks.explorer()
