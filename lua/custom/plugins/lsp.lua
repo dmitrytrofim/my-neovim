@@ -1,11 +1,28 @@
--- 1. Хоткеи при подключении LSP к буферу
+local gh = function(repo)
+    return 'https://github.com' .. repo
+end
+
+-- 1. Установка плагинов LSP и Mason
+vim.pack.add {gh 'j-hui/fidget.nvim', gh 'neovim/nvim-lspconfig', gh 'mason-org/mason.nvim',
+              gh 'mason-org/mason-lspconfig.nvim', gh 'WhoIsSethDaniel/mason-tool-installer.nvim'}
+
+require('fidget').setup {}
+require('mason').setup {}
+
+-- Переводит имена серверов nvim-lspconfig (например, cssls) в имена пакетов Mason (css-lsp)
+require('mason-lspconfig').setup {
+    automatic_enable = false
+}
+
+-- 2. Хоткеи и подсветка при подключении LSP к буферу
 vim.api.nvim_create_autocmd('LspAttach', {
-    group = vim.api.nvim_create_augroup('CustomLspHover', {
+    group = vim.api.nvim_create_augroup('CustomLspAttach', {
         clear = true
     }),
     callback = function(event)
-        local map = function(keys, func, desc)
-            vim.keymap.set('n', keys, func, {
+        local map = function(keys, func, desc, mode)
+            mode = mode or 'n'
+            vim.keymap.set(mode, keys, func, {
                 buffer = event.buf,
                 desc = 'LSP: ' .. desc
             })
@@ -18,16 +35,31 @@ vim.api.nvim_create_autocmd('LspAttach', {
             }
         end, 'Hover Documentation')
 
-        -- Переход к определению (если удалил из init.lua)
         map('grd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
+        map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
+        map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', {'n', 'x'})
+
+        -- Подсветка всех вхождений переменной под курсором
+        local client = vim.lsp.get_client_by_id(event.data.client_id)
+        if client and client:supports_method('textDocument/documentHighlight', event.buf) then
+            local highlight_augroup = vim.api.nvim_create_augroup('lsp-highlight', {
+                clear = false
+            })
+            vim.api.nvim_create_autocmd({'CursorHold', 'CursorHoldI'}, {
+                buffer = event.buf,
+                group = highlight_augroup,
+                callback = vim.lsp.buf.document_highlight
+            })
+            vim.api.nvim_create_autocmd({'CursorMoved', 'CursorMovedI'}, {
+                buffer = event.buf,
+                group = highlight_augroup,
+                callback = vim.lsp.buf.clear_references
+            })
+        end
     end
 })
 
--- 2. Список LSP-серверов (HTML, CSS/SCSS, JSON, Emmet, JS/TS/React, ESLint)
-local servers = {'html', 'cssls', 'jsonls', 'emmet_language_server', 'vtsls', 'eslint', 'dockerls',
-                 'docker_compose_language_service'}
-
--- Capabilities от blink.cmp
+-- 3. Capabilities от blink.cmp для всех серверов
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 local has_blink, blink = pcall(require, 'blink.cmp')
 if has_blink then
@@ -40,7 +72,41 @@ vim.lsp.config('*', {
     capabilities = capabilities
 })
 
--- Настройка CSS / SCSS / LESS (отключаем ругань на пустые классы)
+-- 4. Индивидуальные настройки серверов
+vim.lsp.config('lua_ls', {
+    on_init = function(client)
+        client.server_capabilities.documentFormattingProvider = false
+        if client.workspace_folders then
+            local path = client.workspace_folders[1].name
+            if path ~= vim.fn.stdpath 'config' and
+                (vim.uv.fs_stat(path .. '/.luarc.json') or vim.uv.fs_stat(path .. '/.luarc.jsonc')) then
+                return
+            end
+        end
+        local current_settings = client.config.settings
+        client.config.settings.Lua = vim.tbl_deep_extend('force', current_settings.Lua, {
+            runtime = {
+                version = 'LuaJIT',
+                path = {'lua/?.lua', 'lua/?/init.lua'}
+            },
+            workspace = {
+                checkThirdParty = false,
+                -- Фильтруем папку конфига, чтобы lua_ls не ругался на дубликаты полей
+                library = vim.tbl_filter(function(d)
+                    return not d:match(vim.fn.stdpath('config') .. '/?a?f?t?e?r?')
+                end, vim.api.nvim_get_runtime_file('', true))
+            }
+        })
+    end,
+    settings = {
+        Lua = {
+            format = {
+                enable = false
+            }
+        }
+    }
+})
+
 vim.lsp.config('cssls', {
     settings = {
         css = {
@@ -61,7 +127,6 @@ vim.lsp.config('cssls', {
     }
 })
 
--- Настройка Emmet
 vim.lsp.config('emmet_language_server', {
     init_options = {
         showExpandedAbbreviation = 'always',
@@ -69,8 +134,11 @@ vim.lsp.config('emmet_language_server', {
     }
 })
 
--- 3. Единый список установки для Mason (LSP + форматтеры для conform.lua)
-local ensure_installed = vim.list_extend(vim.deepcopy(servers), {'prettierd', 'eslint_d'})
+-- 5. Единый список серверов и инструментов для автоматической установки и запуска
+local servers = {'lua_ls', 'html', 'cssls', 'jsonls', 'emmet_language_server', 'vtsls', 'eslint', 'dockerls',
+                 'docker_compose_language_service'}
+
+local ensure_installed = vim.list_extend(vim.deepcopy(servers), {'stylua', 'prettierd', 'eslint_d'})
 
 require('mason-tool-installer').setup {
     ensure_installed = ensure_installed
