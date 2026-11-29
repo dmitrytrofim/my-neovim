@@ -1,5 +1,5 @@
 -- ============================================================
--- SECTION 1: OPTIONS
+-- SECTION: OPTIONS
 -- Core Neovim settings, leaders, options
 -- ============================================================
 do
@@ -98,7 +98,7 @@ do
 end
 
 -- ============================================================
--- SECTION 2: KEYMAPS & AUTOCMDS
+-- SECTION: KEYMAPS & AUTOCMDS
 -- basic keymaps, basic autocmds
 -- ============================================================
 do
@@ -171,7 +171,7 @@ do
 end
 
 -- ============================================================
--- SECTION 3: PLUGIN MANAGER INTRO
+-- SECTION: PLUGIN MANAGER INTRO
 -- vim.pack intro, build hooks
 -- ============================================================
 do
@@ -234,7 +234,7 @@ local function gh(repo)
 end
 
 -- ============================================================
--- SECTION 4: UI / CORE UX PLUGINS
+-- SECTION: UI / CORE UX PLUGINS
 -- guess-indent, gitsigns, which-key, colorscheme, todo-comments, mini modules
 -- ============================================================
 do
@@ -440,7 +440,7 @@ do
 end
 
 -- ============================================================
--- SECTION 5: SEARCH & NAVIGATION
+-- SECTION: SEARCH & NAVIGATION
 -- Telescope setup, keymaps, LSP picker mappings
 -- ============================================================
 do
@@ -556,7 +556,7 @@ do
 end
 
 -- ============================================================
--- SECTION 6: LSP
+-- SECTION: LSP
 -- LSP keymaps, server configuration, Mason tools installations
 -- ============================================================
 do
@@ -719,58 +719,7 @@ do
 end
 
 -- ============================================================
--- SECTION 7: FORMATTING
--- conform.nvim setup and keymap
--- ============================================================
-do
-    -- [[ Formatting ]]
-    vim.pack.add {gh 'stevearc/conform.nvim'}
-    require('conform').setup {
-        notify_on_error = false,
-        format_on_save = function(bufnr)
-            -- You can specify filetypes to autoformat on save here:
-            local enabled_filetypes = {
-                -- lua = true,
-                -- python = true,
-            }
-            if enabled_filetypes[vim.bo[bufnr].filetype] then
-                return {
-                    timeout_ms = 500
-                }
-            else
-                return nil
-            end
-        end,
-        default_format_opts = {
-            lsp_format = 'fallback' -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
-        },
-        -- You can also specify external formatters in here.
-        formatters_by_ft = {
-            -- rust = { 'rustfmt' },
-            -- Conform can also run multiple formatters sequentially
-            -- python = { "isort", "black" },
-            --
-            -- You can use 'stop_after_first' to run the first available formatter from the list
-            -- javascript = { "prettierd", "prettier", stop_after_first = true },
-        }
-    }
-
-    vim.keymap.set({'n', 'v'}, '<leader>f', function()
-        require('conform').format {
-            async = true
-        }
-    end, {
-        desc = '[F]ormat buffer'
-    })
-end
-
--- ============================================================
--- SECTION 8: AUTOCOMPLETE & SNIPPETS
--- blink.cmp and luasnip setup
--- ============================================================
-
--- ============================================================
--- SECTION 9: TREESITTER
+-- SECTION: TREESITTER
 -- Parser installation, syntax highlighting, folds, indentation
 -- ============================================================
 do
@@ -843,7 +792,7 @@ do
 end
 
 -- ============================================================
--- SECTION 10: OPTIONAL EXAMPLES / NEXT STEPS
+-- SECTION: OPTIONAL EXAMPLES / NEXT STEPS
 -- kickstart.plugins.* examples
 -- ============================================================
 do
@@ -869,7 +818,7 @@ end
 -- vim: ts=2 sts=2 sw=2 et
 
 -- ============================================================
--- SECTION 11: CUSTOM AUTOCMDS
+-- SECTION: CUSTOM AUTOCMDS
 -- ============================================================
 do
     require 'custom.autocmds'
