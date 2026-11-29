@@ -13,7 +13,23 @@ require('lualine').setup {
     },
     sections = {
         -- 1. Полностью очищаем правую угловую секцию (убираем время)
-        lualine_z = {},
+        lualine_z = {{
+            function()
+                return vim.bo.modified and '●' or '✓'
+            end,
+            color = function()
+                return vim.bo.modified and {
+                    fg = '#1e1e2e',
+                    bg = '#f38ba8',
+                    gui = 'bold'
+                } -- Ярко-красный фон при изменениях
+                or {
+                    fg = '#1e1e2e',
+                    bg = '#a6e3a1',
+                    gui = 'bold'
+                } -- Зелёный фон, когда всё сохранено
+            end
+        }},
 
         -- 2. Переопределяем центральную секцию с путём файла
         lualine_c = {{ -- Кастомная функция, которая ищет корень проекта

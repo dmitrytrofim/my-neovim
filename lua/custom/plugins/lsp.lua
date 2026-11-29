@@ -11,7 +11,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
             })
         end
 
-        map('K', function()
+        map('<leader>k', function()
             vim.lsp.buf.hover {
                 border = 'rounded',
                 focusable = true

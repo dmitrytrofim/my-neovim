@@ -65,32 +65,44 @@ require('dashboard').setup {
     }
 }
 
--- Прозрачная группа подсветки курсора (только для dashboard)
-vim.api.nvim_set_hl(0, 'DashboardHiddenCursor', {
-    blend = 100,
-    nocombine = true
-})
-
 local original_guicursor = vim.go.guicursor
 local dash_group = vim.api.nvim_create_augroup('DashboardCursor', {
     clear = true
 })
 
--- Скрываем курсор при КАЖДОМ входе в буфер дашборда (в том числе после закрытия пикеров)
-vim.api.nvim_create_autocmd({'FileType', 'BufEnter'}, {
+local function hide_dashboard_cursor()
+    -- Берем актуальный цвет фона темы, чтобы курсор полностью слился с ним
+    local normal_hl = vim.api.nvim_get_hl(0, {
+        name = 'Normal',
+        link = false
+    })
+    local bg = normal_hl.bg or '#000000'
+
+    vim.api.nvim_set_hl(0, 'DashboardHiddenCursor', {
+        fg = bg,
+        bg = bg,
+        nocombine = true
+    })
+
+    -- Делаем курсор линией шириной 1% и красим в цвет фона (обходит баг Neovide с blend=100)
+    vim.opt.guicursor = 'a:ver1-DashboardHiddenCursor'
+end
+
+-- Скрываем курсор при входе в буфер, смене темы или после закрытия окон/пикеров
+vim.api.nvim_create_autocmd({'FileType', 'BufEnter', 'WinEnter', 'ColorScheme'}, {
     group = dash_group,
     callback = function()
         if vim.bo.filetype == 'dashboard' then
             vim.schedule(function()
                 if vim.bo.filetype == 'dashboard' then
-                    vim.opt.guicursor = 'a:DashboardHiddenCursor'
+                    hide_dashboard_cursor()
                 end
             end)
         end
     end
 })
 
--- Восстанавливаем курсор при уходе из буфера дашборда
+-- Восстанавливаем нормальный курсор при уходе с дашборда
 vim.api.nvim_create_autocmd('BufLeave', {
     group = dash_group,
     callback = function()
