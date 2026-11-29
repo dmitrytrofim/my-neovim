@@ -1,3 +1,6 @@
+local vars = require 'custom.vars'
+local indent = tostring(vars.indent_width)
+
 -- lua/custom/plugins/conform.lua
 vim.pack.add {'https://github.com/stevearc/conform.nvim'}
 
@@ -52,14 +55,15 @@ require('conform').setup {
     },
     formatters = {
         prettierd = {
-            prepend_args = {'--tab-width', '4', '--use-tabs', 'false', '--html-whitespace-sensitivity', 'ignore',
+            prepend_args = {'--tab-width', indent, '--use-tabs', 'false', '--html-whitespace-sensitivity', 'ignore',
                             '--bracket-same-line'}
         },
         prettier = {
-            prepend_args = {'--tab-width', '4', '--use-tabs', 'false', '--html-whitespace-sensitivity', 'ignore',
+            prepend_args = {'--tab-width', indent, '--use-tabs', 'false', '--html-whitespace-sensitivity', 'ignore',
                             '--bracket-same-line'}
         }
     }
+
 }
 
 local function format_and_save()

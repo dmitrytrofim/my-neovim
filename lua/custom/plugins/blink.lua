@@ -1,3 +1,5 @@
+local vars = require 'custom.vars'
+
 local gh = function(repo)
     return 'https://github.com/' .. repo
 end
@@ -76,3 +78,70 @@ require('blink.cmp').setup {
         }
     }
 }
+
+vim.api.nvim_create_autocmd('FileType', {
+    pattern = {'html', 'javascript', 'typescript', 'javascriptreact', 'typescriptreact', 'vue', 'xml'},
+    group = vim.api.nvim_create_augroup('WebIndentSettings', {
+        clear = true
+    }),
+    callback = function()
+        -- Отключаем старый smartindent, чтобы он не мешал ESLint/Prettier
+        vim.opt_local.indentexpr = ''
+        vim.opt_local.smartindent = false
+        vim.opt_local.autoindent = true
+
+        -- NOTE: определение «проект уже задал отступы» здесь ненадёжно.
+        -- FileType приходит ДО LspAttach/editorconfig, поэтому shiftwidth
+        -- в этот момент ещё дефолтный. Оставляем как было — на перепроверку.
+        -- Vim-way: вынести 2 пробела в ftplugin/javascript.lua (и т.д.),
+        -- либо отдать editorconfig / LSP.
+        local current_sw = vim.bo.shiftwidth
+        if current_sw == 8 or current_sw == 0 then
+            vim.opt_local.expandtab = true
+            vim.opt_local.shiftwidth = vars.indent_width
+            vim.opt_local.tabstop = vars.indent_width
+            vim.opt_local.softtabstop = vars.indent_width
+        end
+
+        vim.keymap.set('i', '<CR>', function()
+            -- 1. СНАЧАЛА проверяем символы слева и справа от курсора для разрыва ><
+            -- Если курсор стоит между тегами (например, <div>|</div>), всегда делаем разрыв с отступом
+            local line = vim.api.nvim_get_current_line()
+            local col = vim.api.nvim_win_get_cursor(0)[2]
+            local before = line:sub(col, col)
+            local after = line:sub(col + 1, col + 1)
+
+            if before == '>' and after == '<' then
+                local ok_ls, luasnip = pcall(require, 'luasnip')
+                if ok_ls and luasnip.in_snippet() then
+                    luasnip.unlink_current()
+                end
+
+                local keys = vim.api.nvim_replace_termcodes('<CR><C-o>O<C-t>', true, false, true)
+                vim.api.nvim_feedkeys(keys, 'n', false)
+                return
+            end
+
+            -- 2. Если мы НЕ между тегами и открыто меню blink.cmp — принимаем подсказку
+            local ok_blink, blink = pcall(require, 'blink.cmp')
+            if ok_blink and blink.is_visible() then
+                blink.accept()
+                return
+            end
+
+            -- 3. Если меню закрыто — сбрасываем активный сниппет, чтобы палочки-подсказки исчезли
+            local ok_ls, luasnip = pcall(require, 'luasnip')
+            if ok_ls and luasnip.in_snippet() then
+                luasnip.unlink_current()
+            end
+
+            -- 4. Обычный перенос строки
+            local cr = vim.api.nvim_replace_termcodes('<CR>', true, false, true)
+            vim.api.nvim_feedkeys(cr, 'n', false)
+        end, {
+            buffer = true,
+            silent = true
+        })
+
+    end
+})
