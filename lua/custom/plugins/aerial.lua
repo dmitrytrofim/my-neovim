@@ -14,8 +14,8 @@ require('aerial').setup {
 
     -- Делаем панель заметно шире, чтобы влезали теги с классами и длинные имена
     layout = {
-        max_width = {65, 0.35},
-        min_width = 40,
+        max_width = {85, 0.35},
+        min_width = 50,
         default_direction = 'right',
         placement = 'window'
     },
@@ -158,10 +158,18 @@ require('aerial').setup {
 
     keymaps = {
         ['<LeftRelease>'] = 'actions.jump',
-        ['l'] = 'actions.jump',
-        ['<CR>'] = 'actions.jump',
+        ['L'] = function()
+            local aerial = require('aerial')
+            aerial.select()
+            aerial.close()
+        end,
+        ['<CR>'] = function()
+            local aerial = require('aerial')
+            aerial.select()
+            aerial.close()
+        end,
         ['h'] = 'actions.tree_close',
-        ['L'] = 'actions.tree_open',
+        ['l'] = 'actions.tree_open',
         ['q'] = 'actions.close'
     },
 
@@ -171,6 +179,16 @@ require('aerial').setup {
     }
 }
 
-vim.keymap.set('n', '<leader>cs', '<cmd>AerialToggle<CR>', {
-    desc = 'Code Structure (Outline)'
+-- F4: открыть панель Outline, а при повторном нажатии внутри неё — прыгнуть на выбранную строку и закрыть
+vim.keymap.set('n', '<F4>', function()
+    local aerial = require('aerial')
+    if vim.bo.filetype == 'aerial' then
+        aerial.select()
+        aerial.close()
+    else
+        aerial.toggle()
+    end
+end, {
+    desc = 'Toggle Code Structure (Outline)'
 })
+
