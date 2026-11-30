@@ -112,7 +112,7 @@ end, {
     desc = 'Показать документацию/типы'
 })
 
--- F2 — rename (normal + insert)
+-- F10 — rename (normal + insert)
 vim.keymap.set('n', '<F10>', vim.lsp.buf.rename, {
     desc = 'Переименовать сущность'
 })

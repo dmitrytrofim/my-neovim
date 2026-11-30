@@ -196,7 +196,7 @@ require('aerial').setup {
     }
 }
 
-vim.keymap.set('n', '<F2>', function()
+vim.keymap.set('n', '<leader>e', function()
     local aerial = require('aerial')
     if vim.bo.filetype == 'aerial' then
         aerial.select()

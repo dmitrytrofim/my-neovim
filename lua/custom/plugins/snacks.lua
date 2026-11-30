@@ -206,15 +206,15 @@ vim.api.nvim_create_autocmd('BufReadCmd', {
     end
 })
 
-vim.keymap.set("n", "<leader>e", function()
-    Snacks.explorer()
-end, {
-    desc = "Explorer"
-})
 vim.keymap.set("n", "<F1>", function()
     Snacks.picker.buffers()
 end, {
     desc = "Buffers"
+})
+vim.keymap.set("n", "<F2>", function()
+    Snacks.explorer()
+end, {
+    desc = "Explorer"
 })
 vim.keymap.set('n', 'H', '<cmd>bprevious<cr>', {
     desc = 'Предыдущий буфер'
