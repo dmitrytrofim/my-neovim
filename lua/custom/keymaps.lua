@@ -264,3 +264,28 @@ vim.keymap.set('n', '<C-j>', '<C-w><C-j>', {
 vim.keymap.set('n', '<C-k>', '<C-w><C-k>', {
     desc = 'Move focus to the upper window'
 })
+
+local function same_level_open(cmd)
+    local line = vim.fn.getline('.')
+    if not line:match('^%s*$') then
+        return cmd
+    end
+    -- Если строка пустая — ищем отступ ближайшей непустой строки выше
+    local prev_lnum = vim.fn.prevnonblank(vim.fn.line('.'))
+    local indent = prev_lnum > 0 and vim.fn.getline(prev_lnum):match('^%s*') or ''
+    return cmd .. indent
+end
+
+vim.keymap.set('n', 'o', function()
+    return same_level_open('o')
+end, {
+    expr = true,
+    desc = 'Open line below (same indent)'
+})
+vim.keymap.set('n', 'O', function()
+    return same_level_open('O')
+end, {
+    expr = true,
+    desc = 'Open line above (same indent)'
+})
+

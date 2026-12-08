@@ -537,7 +537,7 @@ do
 
     -- Ensure basic parsers are installed
     local parsers = {'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim',
-                     'vimdoc'}
+                     'vimdoc', 'javascript', 'typescript', 'tsx', 'css', 'scss', 'json'}
     require('nvim-treesitter').install(parsers)
 
     ---@param buf integer
