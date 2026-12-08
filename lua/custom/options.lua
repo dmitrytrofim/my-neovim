@@ -79,3 +79,11 @@ vim.opt.fillchars:append{
 
 -- Освобождаем <Tab> от встроенного wildmenu, чтобы blink.cmp корректно вставлял первый пункт по <Tab>
 vim.opt.wildchar = 0
+
+-- Разрешаем символу @ быть частью имени файла при нажатии gf
+vim.opt.isfname:append('@')
+
+-- Подменяем @/ на src/ при поиске файла через gf
+vim.opt.path:append('src')
+vim.opt.includeexpr = "substitute(v:fname, '^@/', 'src/', '')"
+

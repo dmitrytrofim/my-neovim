@@ -6,6 +6,33 @@ if not ok then
     return
 end
 
+local function open_in_imv(raw_path)
+    if not raw_path or raw_path == '' then
+        return false
+    end
+
+    local buf_dir = vim.fn.expand('%:p:h')
+    local root = vim.fs.root(0, {'.git', 'package.json', 'tsconfig.json', 'index.html', 'vite.config.js',
+                                 'vite.config.ts'}) or vim.fn.getcwd()
+    local clean_path = raw_path:gsub('^@/', ''):gsub('^/', '')
+
+    local candidates = {vim.fn.expand(raw_path), buf_dir .. '/' .. raw_path, root .. '/src/' .. clean_path,
+                        root .. '/public/' .. clean_path, root .. '/' .. clean_path}
+
+    for _, candidate in ipairs(candidates) do
+        if vim.fn.filereadable(candidate) == 1 then
+            local full_path = vim.fn.fnamemodify(candidate, ':p')
+            vim.fn.jobstart({'imv', '-n', vim.fn.fnamemodify(full_path, ':t'), vim.fn.fnamemodify(full_path, ':h')}, {
+                detach = true
+            })
+            return true
+        end
+    end
+
+    vim.notify('Картинка не найдена: ' .. raw_path, vim.log.levels.WARN)
+    return false
+end
+
 _G.Snacks = snacks
 
 -- Открываем пикер проектов напрямую, без создания пустого буфера
@@ -121,14 +148,10 @@ snacks.setup {
                                 tiff = true
                             }
                             if ext and img_exts[ext:lower()] then
-                                -- ВОТ ЭТИ 3 СТРОЧКИ (вместо старого jobstart):
-                                local dir = vim.fn.fnamemodify(path, ':h')
-                                local filename = vim.fn.fnamemodify(path, ':t')
-                                vim.fn.jobstart({'imv', '-s', 'shrink', '-n', filename, dir}, {
-                                    detach = true
-                                })
+                                open_in_imv(path)
                                 return
                             end
+
                         end
 
                         require('snacks.explorer.actions').actions.confirm(picker, item, action)
@@ -183,19 +206,10 @@ snacks.setup {
 
 -- Открываем картинки из проводника/пикера сразу через imv -s shrink вместо сырых байтов в буфере
 vim.api.nvim_create_autocmd('BufReadCmd', {
-    pattern = {'*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.svg', '*.ico', '*.bmp', '*.PNG', '*.JPG', '*.JPEG',
-               '*.GIF', '*.WEBP', '*.SVG', '*.ICO', '*.BMP'},
+    pattern = {'*.png', '*.jpg', '*.jpeg', '*.gif', '*.webp', '*.svg', '*.ico', '*.bmp', '*.avif', '*.tiff', '*.PNG',
+               '*.JPG', '*.JPEG', '*.GIF', '*.WEBP', '*.SVG', '*.ICO', '*.BMP', '*.AVIF', '*.TIFF'},
     callback = function(ev)
-        local path = vim.fn.fnamemodify(ev.file, ':p')
-        local dir = vim.fn.fnamemodify(path, ':h')
-        local filename = vim.fn.fnamemodify(path, ':t')
-
-        -- -d включает оверлей с именем файла, -n <имя> <папка> открывает нужный файл в контексте всей папки
-        vim.fn.jobstart({'imv', '-d', '-s', 'shrink', '-n', filename, dir}, {
-            detach = true
-        })
-
-        -- Удаляем созданный пустой буфер, чтобы он не засорял список открытых файлов
+        open_in_imv(ev.file)
         vim.schedule(function()
             if vim.api.nvim_buf_is_valid(ev.buf) then
                 vim.api.nvim_buf_delete(ev.buf, {
@@ -206,6 +220,11 @@ vim.api.nvim_create_autocmd('BufReadCmd', {
     end
 })
 
+vim.keymap.set('n', '<leader>p', function()
+    open_in_imv(vim.fn.expand('<cfile>'))
+end, {
+    desc = '[P]review image'
+})
 vim.keymap.set("n", "<F1>", function()
     Snacks.picker.buffers()
 end, {
