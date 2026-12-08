@@ -289,10 +289,9 @@ end, {
     desc = 'Open line above (same indent)'
 })
 
--- Закрываем открытый Snacks (explorer / picker) по <Esc>, даже если фокус сейчас в окне с кодом
 vim.keymap.set('n', '<Esc>', function()
     vim.cmd('nohlsearch')
-
+    -- 1. Закрываем открытый Snacks (explorer / picker)
     local ok_snacks, s = pcall(require, 'snacks')
     if ok_snacks and s.picker then
         local active = s.picker.get()
@@ -304,6 +303,17 @@ vim.keymap.set('n', '<Esc>', function()
             end
         end
     end
+
+    -- 2. Закрываем всплывающие окна системных сообщений ui2 (box / pager)
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+        if vim.api.nvim_win_is_valid(win) then
+            local buf = vim.api.nvim_win_get_buf(win)
+            local ft = vim.bo[buf].filetype
+            if (ft == 'msg' or ft == 'pager') and vim.api.nvim_win_get_config(win).relative ~= '' then
+                pcall(vim.api.nvim_win_close, win, true)
+            end
+        end
+    end
 end, {
-    desc = 'Clear search highlight and close Snacks'
+    desc = 'Clear search highlight, close Snacks and UI2 messages'
 })
