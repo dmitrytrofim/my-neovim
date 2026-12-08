@@ -1,5 +1,5 @@
 local gh = function(repo)
-    return 'https://github.com' .. repo
+    return 'https://github.com/' .. repo
 end
 
 -- 1. Установка плагинов LSP и Mason

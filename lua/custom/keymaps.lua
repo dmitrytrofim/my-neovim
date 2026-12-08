@@ -289,3 +289,21 @@ end, {
     desc = 'Open line above (same indent)'
 })
 
+-- Закрываем открытый Snacks (explorer / picker) по <Esc>, даже если фокус сейчас в окне с кодом
+vim.keymap.set('n', '<Esc>', function()
+    vim.cmd('nohlsearch')
+
+    local ok_snacks, s = pcall(require, 'snacks')
+    if ok_snacks and s.picker then
+        local active = s.picker.get()
+        if #active > 0 then
+            for _, picker in ipairs(active) do
+                if not picker.closed then
+                    picker:close()
+                end
+            end
+        end
+    end
+end, {
+    desc = 'Clear search highlight and close Snacks'
+})
