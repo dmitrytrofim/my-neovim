@@ -317,3 +317,11 @@ vim.keymap.set('n', '<Esc>', function()
 end, {
     desc = 'Clear search highlight, close Snacks and UI2 messages'
 })
+
+vim.keymap.set('n', '<Esc>', function()
+    vim.cmd('nohlsearch')
+    -- очистка мультикурсоров, если они активны
+    pcall(vim.cmd, 'mcursor clear')
+end, {
+    silent = true
+})
