@@ -320,8 +320,10 @@ end, {
 
 vim.keymap.set('n', '<Esc>', function()
     vim.cmd('nohlsearch')
-    -- очистка мультикурсоров, если они активны
-    pcall(vim.cmd, 'mcursor clear')
+    local ns = vim.api.nvim_get_namespaces()['nvim.multicursor']
+    if ns then
+        vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+    end
 end, {
     silent = true
 })
