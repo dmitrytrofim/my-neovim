@@ -8,6 +8,7 @@ vim.pack.add {gh 'nvim-lua/plenary.nvim', gh 'nvim-telescope/telescope.nvim',
 
 local telescope = require('telescope')
 local actions = require('telescope.actions')
+local previewers = require('telescope.previewers')
 
 telescope.setup {
     defaults = {
@@ -15,7 +16,38 @@ telescope.setup {
             i = {
                 ['<Esc>'] = actions.close
             }
-        }
+        },
+        buffer_previewer_maker = function(filepath, bufnr, opts)
+            filepath = vim.fn.expand(filepath)
+            local ext = filepath:match("^.+%.(.+)$")
+            local image_exts = {
+                png = true,
+                jpg = true,
+                jpeg = true,
+                gif = true,
+                webp = true,
+                ico = true,
+                svg = true
+            }
+
+            if ext and image_exts[ext:lower()] then
+                local stat = vim.uv.fs_stat(filepath)
+                local size_kb = stat and string.format("%.1f KB", stat.size / 1024) or "неизвестно"
+                local info = vim.fn.system({"file", "-b", filepath}):gsub("\n", "")
+
+                local lines = {"Файл:       " .. vim.fn.fnamemodify(filepath, ":t"),
+                               "Размер:     " .. size_kb, "Параметры:  " .. info, "",
+                               "Нажмите Enter, чтобы открыть в imv"}
+
+                vim.schedule(function()
+                    if vim.api.nvim_buf_is_valid(bufnr) then
+                        vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+                    end
+                end)
+            else
+                previewers.buffer_previewer_maker(filepath, bufnr, opts)
+            end
+        end
     },
     pickers = {
         -- Позволяет удалять метки прямо из списка <leader>mm по Ctrl+d или dd
@@ -82,4 +114,3 @@ vim.keymap.set('n', '<leader>tk', builtin.keymaps, {
 vim.keymap.set('n', '<leader>t.', builtin.oldfiles, {
     desc = '[T]elescope Recent Files'
 })
-

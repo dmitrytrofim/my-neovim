@@ -187,6 +187,10 @@ require('aerial').setup {
             local aerial = require('aerial')
             aerial.select()
             aerial.close()
+        end,
+        ['<Esc>'] = function()
+            local aerial = require('aerial')
+            aerial.close()
         end
     },
 
