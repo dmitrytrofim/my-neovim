@@ -14,10 +14,10 @@ require('aerial').setup {
 
     -- Делаем панель заметно шире, чтобы влезали теги с классами и длинные имена
     layout = {
-        max_width = {85, 0.35},
-        min_width = 50,
         default_direction = 'right',
-        placement = 'window'
+        placement = 'edge',
+        resize_to_content = false,
+        preserve_equality = true
     },
 
     nerd_font = true,
@@ -187,10 +187,6 @@ require('aerial').setup {
             local aerial = require('aerial')
             aerial.select()
             aerial.close()
-        end,
-        ['<Esc>'] = function()
-            local aerial = require('aerial')
-            aerial.close()
         end
     },
 
@@ -200,15 +196,75 @@ require('aerial').setup {
     }
 }
 
+vim.api.nvim_create_autocmd('FileType', {
+    pattern = 'aerial',
+    callback = function()
+        vim.wo.wrap = true
+        vim.wo.linebreak = true
+        vim.wo.breakindent = true
+        vim.schedule(function()
+            vim.cmd('wincmd =')
+        end)
+    end
+})
+
+vim.api.nvim_create_autocmd('BufWinLeave', {
+    callback = function(args)
+        if vim.bo[args.buf].filetype == 'aerial' then
+            vim.schedule(function()
+                vim.cmd('wincmd =')
+            end)
+        end
+    end
+})
+
+local prev_win = nil
+
+-- Функция для поиска окна aerial на текущей вкладке
+local function find_aerial_win()
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        if vim.bo[buf].filetype == 'aerial' then
+            return win
+        end
+    end
+    return nil
+end
+
+-- Вспомогательная функция закрытия с возвратом фокуса
+local function close_and_restore()
+    local target = prev_win
+    require('aerial').close_all()
+    if target and vim.api.nvim_win_is_valid(target) then
+        vim.api.nvim_set_current_win(target)
+    end
+    prev_win = nil
+end
+
+-- <leader>e: открывает с запоминанием окна или закрывает с возвратом фокуса
 vim.keymap.set('n', '<leader>e', function()
     local aerial = require('aerial')
     if vim.bo.filetype == 'aerial' then
         aerial.select()
         aerial.close()
+        prev_win = nil
+    elseif find_aerial_win() then
+        close_and_restore()
     else
-        aerial.toggle()
+        prev_win = vim.api.nvim_get_current_win()
+        aerial.open()
     end
 end, {
     desc = 'Toggle Code Structure (Outline)'
+})
+
+-- <Esc> в обычном режиме закрывает aerial и возвращает фокус в исходное окно
+vim.keymap.set('n', '<Esc>', function()
+    if find_aerial_win() then
+        close_and_restore()
+    end
+    vim.cmd('nohlsearch')
+end, {
+    desc = 'Close aerial or clear search highlight'
 })
 
