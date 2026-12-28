@@ -4,32 +4,39 @@ vim.pack
 }
 
 require('codecompanion').setup {
-    -- Настройка адаптера для OpenRouter
     adapters = {
-        openrouter = function()
-            return require("codecompanion.adapters").extend("openai_compatible", {
-                env = {
-                    url = "https://openrouter.ai/api/v1",
-                    api_key = "OPENROUTER_API_KEY"
-                },
-                schema = {
-                    model = {
-                        default = "deepseek/deepseek-v4.1-flash-1017"
+        http = {
+            openrouter = function()
+                return require('codecompanion.adapters').extend('openai_compatible', {
+                    env = {
+                        url = 'https://openrouter.ai' .. '/api',
+                        api_key = 'OPENROUTER_API_KEY'
+                    },
+                    schema = {
+                        model = {
+                            default = 'deepseek/deepseek-v4.1-flash',
+                            choices = {
+                                ['deepseek/deepseek-v4.1-flash'] = {
+                                    opts = {
+                                        can_reason = true
+                                    }
+                                },
+                                ['openrouter/free'] = {}
+                            }
+                        }
                     }
-                }
-            })
-        end
+                })
+            end
+        }
     },
-    -- Указываем, где использовать этот адаптер
     interactions = {
         chat = {
-            adapter = "openrouter"
+            adapter = 'openrouter'
         },
         inline = {
-            adapter = "openrouter"
+            adapter = 'openrouter'
         }
     }
-    -- (Опционально: здесь можно добавить display, чтобы окно чата выглядело красиво)
 }
 
 -- Хоткеи

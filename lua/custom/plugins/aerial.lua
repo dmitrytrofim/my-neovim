@@ -258,13 +258,3 @@ end, {
     desc = 'Toggle Code Structure (Outline)'
 })
 
--- <Esc> в обычном режиме закрывает aerial и возвращает фокус в исходное окно
-vim.keymap.set('n', '<Esc>', function()
-    if find_aerial_win() then
-        close_and_restore()
-    end
-    vim.cmd('nohlsearch')
-end, {
-    desc = 'Close aerial or clear search highlight'
-})
-

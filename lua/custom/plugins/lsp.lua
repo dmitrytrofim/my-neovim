@@ -39,23 +39,36 @@ vim.api.nvim_create_autocmd('LspAttach', {
         map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
         map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', {'n', 'x'})
 
-        -- Подсветка всех вхождений переменной под курсором
         local client = vim.lsp.get_client_by_id(event.data.client_id)
         if client and client:supports_method('textDocument/documentHighlight', event.buf) then
             local highlight_augroup = vim.api.nvim_create_augroup('lsp-highlight', {
                 clear = false
             })
-            vim.api.nvim_create_autocmd({'CursorHold', 'CursorHoldI'}, {
+            vim.api.nvim_create_autocmd({'CursorHold'}, {
                 buffer = event.buf,
                 group = highlight_augroup,
-                callback = vim.lsp.buf.document_highlight
+                callback = function()
+                    if not vim.b[event.buf].lsp_highlight_paused then
+                        vim.lsp.buf.document_highlight()
+                    end
+                end
             })
-            vim.api.nvim_create_autocmd({'CursorMoved', 'CursorMovedI'}, {
+            vim.api.nvim_create_autocmd({'CursorMoved'}, {
                 buffer = event.buf,
                 group = highlight_augroup,
-                callback = vim.lsp.buf.clear_references
+                callback = function()
+                    -- Снимаем паузу только если курсор реально сдвинулся на другую позицию после Esc
+                    local pos = vim.api.nvim_win_get_cursor(0)
+                    local last = vim.b[event.buf].lsp_paused_pos
+                    if last and (last[1] ~= pos[1] or math.abs(last[2] - pos[2]) > 1) then
+                        vim.b[event.buf].lsp_highlight_paused = false
+                        vim.b[event.buf].lsp_paused_pos = nil
+                    end
+                    vim.lsp.buf.clear_references()
+                end
             })
         end
+
     end
 })
 

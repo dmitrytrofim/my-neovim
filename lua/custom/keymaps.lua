@@ -157,46 +157,6 @@ vim.keymap.set('t', '<C-S-v>', '<C-\\><C-n>"+pi', {
     desc = 'Вставить из системного буфера'
 })
 
--- Умный <Esc> в Insert-режиме:
--- 1. Если открыто меню blink.cmp (Emmet / подсказки) — закрывает его и оставляет в Insert-режиме.
--- 2. Если меню закрыто — сбрасывает активный сниппет LuaSnip и выходит в Normal-режим.
-vim.keymap.set({'i', 's'}, '<Esc>', function()
-    local handled = false
-
-    -- 1. Закрываем меню blink.cmp и документацию, если открыты
-    local ok_blink, blink = pcall(require, 'blink.cmp')
-    if ok_blink and (blink.is_menu_visible() or blink.is_documentation_visible()) then
-        blink.hide()
-        blink.hide_documentation()
-        handled = true
-    end
-
-    -- 2. Сбрасываем активный сниппет LuaSnip (убираем метки для прыжка)
-    local ok_ls, luasnip = pcall(require, 'luasnip')
-    if ok_ls and (luasnip.in_snippet() or luasnip.session.current_nodes[vim.api.nvim_get_current_buf()]) then
-        luasnip.unlink_current()
-        handled = true
-    end
-
-    -- 3. Дополнительно сбрасываем встроенные метки сниппетов Neovim (если Emmet развернулся через vim.snippet)
-    if vim.snippet and vim.snippet.active() then
-        vim.snippet.stop()
-        handled = true
-    end
-
-    -- Если на этом нажатии закрыли меню или сняли метки — остаёмся в Insert
-    if handled then
-        return
-    end
-
-    -- Иначе сразу переходим в Normal-режим
-    local esc = vim.api.nvim_replace_termcodes('<Esc>', true, false, true)
-    vim.api.nvim_feedkeys(esc, 'n', false)
-end, {
-    desc = '1-й Esc: убрать меню/метки сниппета; 2-й Esc: выйти в Normal',
-    silent = true
-})
-
 local map = vim.keymap.set
 
 -- Разделение экрана (сплиты)
@@ -289,22 +249,62 @@ end, {
     desc = 'Open line above (same indent)'
 })
 
-vim.keymap.set('n', '<Esc>', function()
+local function clear_all_hints()
     vim.cmd('nohlsearch')
-    -- 1. Закрываем открытый Snacks (explorer / picker)
+    vim.b.lsp_highlight_paused = true
+    vim.b.lsp_paused_pos = vim.api.nvim_win_get_cursor(0)
+    vim.lsp.buf.clear_references()
+
+    for _, ns in pairs(vim.api.nvim_get_namespaces()) do
+        pcall(vim.api.nvim_buf_clear_namespace, 0, ns, 0, -1)
+    end
+
+    local ok_blink, blink = pcall(require, 'blink.cmp')
+    if ok_blink then
+        blink.hide()
+        blink.hide_documentation()
+        if blink.hide_signature then
+            blink.hide_signature()
+        end
+    end
+
+    local ok_ls, luasnip = pcall(require, 'luasnip')
+    if ok_ls then
+        local buf = vim.api.nvim_get_current_buf()
+        if luasnip.in_snippet() or luasnip.session.current_nodes[buf] then
+            luasnip.unlink_current()
+            luasnip.session.current_nodes[buf] = nil
+        end
+    end
+
+    if vim.snippet and vim.snippet.active() then
+        vim.snippet.stop()
+    end
+end
+
+-- В Insert/Select: чистит все подсказки/сниппеты/подсветки и сразу выходит в Normal
+vim.keymap.set({'i', 's'}, '<Esc>', function()
+    clear_all_hints()
+    local esc = vim.api.nvim_replace_termcodes('<Esc>', true, false, true)
+    vim.api.nvim_feedkeys(esc, 'n', false)
+end, {
+    desc = 'Clear all hints and exit to Normal mode',
+    silent = true
+})
+
+-- В Normal: чистит все подсветки, LSP-ссылки, Snacks и UI2
+vim.keymap.set('n', '<Esc>', function()
+    clear_all_hints()
+
     local ok_snacks, s = pcall(require, 'snacks')
     if ok_snacks and s.picker then
-        local active = s.picker.get()
-        if #active > 0 then
-            for _, picker in ipairs(active) do
-                if not picker.closed then
-                    picker:close()
-                end
+        for _, picker in ipairs(s.picker.get()) do
+            if not picker.closed then
+                picker:close()
             end
         end
     end
 
-    -- 2. Закрываем всплывающие окна системных сообщений ui2 (box / pager)
     for _, win in ipairs(vim.api.nvim_list_wins()) do
         if vim.api.nvim_win_is_valid(win) then
             local buf = vim.api.nvim_win_get_buf(win)
@@ -315,15 +315,6 @@ vim.keymap.set('n', '<Esc>', function()
         end
     end
 end, {
-    desc = 'Clear search highlight, close Snacks and UI2 messages'
-})
-
-vim.keymap.set('n', '<Esc>', function()
-    vim.cmd('nohlsearch')
-    local ns = vim.api.nvim_get_namespaces()['nvim.multicursor']
-    if ns then
-        vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
-    end
-end, {
+    desc = 'Unified Esc: clear all hints, highlights, Snacks and UI2',
     silent = true
 })
