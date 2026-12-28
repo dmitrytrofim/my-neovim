@@ -379,6 +379,12 @@ do
         MiniIcons.mock_nvim_web_devicons()
     end
 
+    require('mini.pairs').setup({
+        mappings = {
+            ['<CR>'] = false
+        }
+    })
+
     require('mini.ai').setup {
         mappings = {
             around_next = 'aa',

@@ -273,7 +273,7 @@ local function same_level_open(cmd)
     -- Если строка пустая — ищем отступ ближайшей непустой строки выше
     local prev_lnum = vim.fn.prevnonblank(vim.fn.line('.'))
     local indent = prev_lnum > 0 and vim.fn.getline(prev_lnum):match('^%s*') or ''
-    return cmd .. indent
+    return cmd .. '<C-u>' .. indent
 end
 
 vim.keymap.set('n', 'o', function()
