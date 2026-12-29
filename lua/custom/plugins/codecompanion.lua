@@ -46,7 +46,10 @@ require('codecompanion').setup {
     },
     interactions = {
         chat = {
-            adapter = 'openrouter',
+            adapter = {
+                name = 'openrouter',
+                model = 'openrouter/free'
+            },
             opts = {
                 system_prompt = function()
                     return concise_prompt
@@ -62,9 +65,13 @@ require('codecompanion').setup {
             }
         },
         inline = {
-            adapter = 'openrouter'
+            adapter = {
+                name = 'openrouter',
+                model = 'deepseek/deepseek-v4.1-flash'
+            }
         }
     }
+
 }
 
 -- Хоткеи
