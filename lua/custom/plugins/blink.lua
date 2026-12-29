@@ -9,8 +9,6 @@ vim.pack.add {gh 'L3MON4D3/LuaSnip', {
     version = vim.version.range('1.*')
 }}
 
-require('luasnip').setup {}
-
 require('blink.cmp').setup {
     keymap = {
         preset = 'default',
@@ -62,7 +60,10 @@ require('blink.cmp').setup {
             ['<S-Tab>'] = {'select_prev', 'fallback'},
             ['<Up>'] = {'select_prev', 'fallback'},
             ['<Down>'] = {'select_next', 'fallback'},
-            ['<Right>'] = {'accept', 'fallback'}
+            ['<Right>'] = {'accept', 'fallback'},
+            ['<C-j>'] = {'select_next', 'fallback'},
+            ['<C-k>'] = {'select_prev', 'fallback'},
+            ['<C-l>'] = {'accept', 'fallback'}
         }
     },
 
