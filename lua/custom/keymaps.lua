@@ -255,8 +255,10 @@ local function clear_all_hints()
     vim.b.lsp_paused_pos = vim.api.nvim_win_get_cursor(0)
     vim.lsp.buf.clear_references()
 
-    for _, ns in pairs(vim.api.nvim_get_namespaces()) do
-        pcall(vim.api.nvim_buf_clear_namespace, 0, ns, 0, -1)
+    for name, ns in pairs(vim.api.nvim_get_namespaces()) do
+        if not name:find('nvim-highlight-colors', 1, true) then
+            pcall(vim.api.nvim_buf_clear_namespace, 0, ns, 0, -1)
+        end
     end
 
     local ok_blink, blink = pcall(require, 'blink.cmp')

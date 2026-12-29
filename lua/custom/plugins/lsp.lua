@@ -69,6 +69,12 @@ vim.api.nvim_create_autocmd('LspAttach', {
             })
         end
 
+        if client and client:supports_method('textDocument/documentColor', event.buf) then
+            vim.lsp.document_color.enable(false, {
+                bufnr = event.buf
+            })
+        end
+
     end
 })
 
