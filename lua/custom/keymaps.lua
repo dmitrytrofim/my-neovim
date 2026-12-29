@@ -324,3 +324,40 @@ vim.keymap.set('v', '<A-j>', ":m '>+1<cr>gv", {
 vim.keymap.set('v', '<A-k>', ":m '<-2<cr>gv", {
     desc = 'Move selection up'
 })
+
+-- Перевод HEX (#fff / #ffffff) в rgba(r, g, b, 0.5)
+vim.keymap.set('n', '<leader>oc', function()
+    local line = vim.api.nvim_get_current_line()
+    local s, e, hex = line:find('#([0-9a-fA-F]+)')
+    if not hex or (#hex ~= 3 and #hex ~= 4 and #hex ~= 6 and #hex ~= 8) then
+        vim.notify('HEX-цвет в строке не найден', vim.log.levels.WARN)
+        return
+    end
+
+    if #hex == 3 or #hex == 4 then
+        hex = hex:gsub('.', '%1%1')
+    end
+
+    local r = tonumber(hex:sub(1, 2), 16)
+    local g = tonumber(hex:sub(3, 4), 16)
+    local b = tonumber(hex:sub(5, 6), 16)
+    local a = #hex == 8 and string.format('%.2f', tonumber(hex:sub(7, 8), 16) / 255):gsub('0+$', ''):gsub('%.$', '') or
+                  '0.5'
+
+    local rgba = string.format('rgba(%d, %d, %d, %s)', r, g, b, a)
+    local new_line = line:sub(1, s - 1) .. rgba .. line:sub(e + 1)
+    vim.api.nvim_set_current_line(new_line)
+
+    -- Ставим курсор прямо на значение прозрачности (перед закрывающей скобкой)
+    local alpha_col = s - 1 + #rgba - 2
+    vim.api.nvim_win_set_cursor(0, {vim.api.nvim_win_get_cursor(0)[1], alpha_col})
+end, {
+    desc = '[C]olor: HEX to [R]GBA'
+})
+
+-- Список изменённых файлов в Git (1 файл = 1 строка + счётчик + превью)
+vim.keymap.set('n', '<leader>hF', function()
+    require('snacks').picker.git_status()
+end, {
+    desc = 'Git modified [F]iles (список изменённых файлов)'
+})
