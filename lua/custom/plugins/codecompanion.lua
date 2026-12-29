@@ -3,7 +3,22 @@ vim.pack
     .add {'https://github.com/olimorris/codecompanion.nvim', 'https://github.com/nvim-lua/plenary.nvim' -- treesitter у нас уже есть в базовом init.lua, но если нужно, можно добавить
 }
 
+local concise_prompt = [[
+You are a concise coding assistant inside Neovim.
+STRICT RULES:
+- Respond ONLY in Russian.
+- Always provide a clean, complete code block with the single best standard solution.
+- NO introductions, NO alternative methods, NO lists of edge cases, NO follow-up questions.
+- Explanation: maximum 1 short sentence below the code block, ONLY if critical.
+]]
+
 require('codecompanion').setup {
+    opts = {
+        language = 'Russian',
+        system_prompt = function()
+            return concise_prompt
+        end
+    },
     adapters = {
         http = {
             openrouter = function()
@@ -31,7 +46,20 @@ require('codecompanion').setup {
     },
     interactions = {
         chat = {
-            adapter = 'openrouter'
+            adapter = 'openrouter',
+            opts = {
+                system_prompt = function()
+                    return concise_prompt
+                end
+            },
+            tools = {
+                opts = {
+                    default_tools = {},
+                    system_prompt = {
+                        enabled = false
+                    }
+                }
+            }
         },
         inline = {
             adapter = 'openrouter'

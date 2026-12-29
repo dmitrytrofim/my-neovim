@@ -255,7 +255,6 @@ snacks.setup {
             hl = "SnacksIndentScope"
         }
     },
-
     scope = {
         enabled = true
     },
@@ -307,4 +306,11 @@ vim.keymap.set('n', 'H', '<cmd>bprevious<cr>', {
 vim.keymap.set('n', 'L', '<cmd>bnext<cr>', {
     desc = 'Следующий буфер'
 })
-
+-- Список изменённых файлов в Git (1 файл = 1 строка + счётчик + превью)
+vim.keymap.set('n', '<leader>hf', function()
+    require('snacks').picker.git_status({
+        focus = 'list'
+    })
+end, {
+    desc = 'Git modified [F]iles (список изменённых файлов)'
+})

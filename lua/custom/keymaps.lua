@@ -355,9 +355,3 @@ end, {
     desc = '[C]olor: HEX to [R]GBA'
 })
 
--- Список изменённых файлов в Git (1 файл = 1 строка + счётчик + превью)
-vim.keymap.set('n', '<leader>hF', function()
-    require('snacks').picker.git_status()
-end, {
-    desc = 'Git modified [F]iles (список изменённых файлов)'
-})
