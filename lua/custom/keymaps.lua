@@ -232,7 +232,7 @@ local function clear_all_hints()
     vim.lsp.buf.clear_references()
 
     for name, ns in pairs(vim.api.nvim_get_namespaces()) do
-        if not name:find('nvim-highlight-colors', 1, true) then
+        if not name:find('document_color', 1, true) then
             pcall(vim.api.nvim_buf_clear_namespace, 0, ns, 0, -1)
         end
     end
@@ -260,13 +260,25 @@ local function clear_all_hints()
     end
 end
 
--- В Insert/Select: чистит все подсказки/сниппеты/подсветки и сразу выходит в Normal
+-- В Insert/Select:
+-- 1-е нажатие (если открыто меню blink.cmp): скрывает только меню и оставляет в Insert mode с активными прыжками сниппета
+-- 2-е нажатие (если меню закрыто): чистит все подсказки/сниппеты и выходит в Normal mode
 vim.keymap.set({'i', 's'}, '<Esc>', function()
+    local ok_blink, blink = pcall(require, 'blink.cmp')
+    if ok_blink and blink.is_visible() then
+        blink.hide()
+        blink.hide_documentation()
+        if blink.hide_signature then
+            blink.hide_signature()
+        end
+        return
+    end
+
     clear_all_hints()
     local esc = vim.api.nvim_replace_termcodes('<Esc>', true, false, true)
     vim.api.nvim_feedkeys(esc, 'n', false)
 end, {
-    desc = 'Clear all hints and exit to Normal mode',
+    desc = 'Hide completion menu or clear all hints and exit to Normal mode',
     silent = true
 })
 
@@ -295,4 +307,20 @@ vim.keymap.set('n', '<Esc>', function()
 end, {
     desc = 'Unified Esc: clear all hints, highlights, Snacks and UI2',
     silent = true
+})
+
+-- Перемещение строк вверх и вниз с сохранением исходного отступа
+vim.keymap.set('n', '<A-j>', '<cmd>m .+1<cr>', {
+    desc = 'Move line down'
+})
+vim.keymap.set('n', '<A-k>', '<cmd>m .-2<cr>', {
+    desc = 'Move line up'
+})
+
+-- Перемещение выделенных блоков вверх и вниз
+vim.keymap.set('v', '<A-j>', ":m '>+1<cr>gv", {
+    desc = 'Move selection down'
+})
+vim.keymap.set('v', '<A-k>', ":m '<-2<cr>gv", {
+    desc = 'Move selection up'
 })

@@ -12,6 +12,7 @@ vim.pack.add {gh 'L3MON4D3/LuaSnip', {
 require('blink.cmp').setup {
     keymap = {
         preset = 'default',
+        ['<Esc>'] = {'fallback'},
         ['<CR>'] = {function()
             local line = vim.api.nvim_get_current_line()
             local col = vim.api.nvim_win_get_cursor(0)[2]

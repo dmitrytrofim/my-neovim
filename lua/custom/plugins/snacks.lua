@@ -58,14 +58,16 @@ snacks.setup {
                 keys = {
                     ['l'] = 'confirm',
                     ['h'] = 'close',
-                    ['d'] = 'bufdelete'
+                    ['d'] = 'bufdelete',
+                    ['<C-d>'] = 'preview_scroll_down',
+                    ['<C-u>'] = 'preview_scroll_up'
                 }
             },
             input = {
                 keys = {
-                    ["<Esc>"] = {
-                        "focus_list",
-                        mode = {"i"}
+                    ['<Esc>'] = {
+                        'focus_list',
+                        mode = {'i'}
                     },
                     ['l'] = {
                         'confirm',
@@ -74,6 +76,14 @@ snacks.setup {
                     ['h'] = {
                         'close',
                         mode = {'n'}
+                    },
+                    ['<C-d>'] = {
+                        'preview_scroll_down',
+                        mode = {'i', 'n'}
+                    },
+                    ['<C-u>'] = {
+                        'preview_scroll_up',
+                        mode = {'i', 'n'}
                     }
                 }
             }

@@ -21,26 +21,10 @@ require('conform').setup {
         lsp_format = 'fallback'
     },
     formatters_by_ft = {
-        javascript = {
-            'prettierd',
-            'prettier',
-            stop_after_first = true
-        },
-        typescript = {
-            'prettierd',
-            'prettier',
-            stop_after_first = true
-        },
-        javascriptreact = {
-            'prettierd',
-            'prettier',
-            stop_after_first = true
-        },
-        typescriptreact = {
-            'prettierd',
-            'prettier',
-            stop_after_first = true
-        },
+        javascript = {'eslint_d'},
+        typescript = {'eslint_d'},
+        javascriptreact = {'eslint_d'},
+        typescriptreact = {'eslint_d'},
         json = {
             'prettierd',
             'prettier',
@@ -68,6 +52,10 @@ require('conform').setup {
         }
     },
     formatters = {
+        eslint_d = {
+            cwd = require('conform.util').root_file({'eslint.config.mjs', 'eslint.config.js', 'package.json'}),
+            require_cwd = true
+        },
         prettierd = {
             env = {
                 PRETTIERD_DEFAULT_CONFIG = default_prettierrc
