@@ -1,18 +1,39 @@
 -- lua/custom/plugins/lualine.lua
-vim.pack.add {'https://github.com/nvim-lualine/lualine.nvim'}
+local gh = function(repo)
+    return 'https://github.com/' .. repo
+end
+
+-- Отключаем вывод нажатых клавиш (вроде <t_end>) в статусбар при cmdheight = 0
+vim.o.showcmd = false
+
+vim.pack.add {gh 'nvim-lualine/lualine.nvim'}
 
 require('lualine').setup {
     options = {
-        -- В новых версиях LazyVim тема подтягивалась автоматически.
-        -- В чистом Neovim lualine нужно указать тему явно. 
-        -- Если у тебя не установлена цветовая схема, он будет использовать 'auto' (определять по цветам Neovim).
         theme = 'auto'
-        -- Если хочешь убрать разделители (как в LazyVim), можно включить:
-        -- section_separators = '',
-        -- component_separators = '',
     },
     sections = {
-        -- 1. Правая угловая секция с индикатором сохранения
+        -- Обрезаем название ветки до 20 символов + "..."
+        lualine_b = {{
+            'branch',
+            fmt = function(str)
+                if #str > 20 then
+                    return str:sub(1, 20) .. '...'
+                end
+                return str
+            end
+        }, 'diff', 'diagnostics'},
+
+        -- Центральная секция: только путь до текущего файла
+        lualine_c = {{
+            'filename',
+            path = 1
+        }},
+
+        -- Убираем пингвина (fileformat), оставляем только тип файла
+        lualine_x = {'filetype'},
+
+        -- Правая угловая секция с индикатором сохранения
         lualine_z = {{
             function()
                 return vim.bo.modified and '●' or '✓'
@@ -28,22 +49,6 @@ require('lualine').setup {
                     gui = 'bold'
                 }
             end
-        }},
-
-        -- 2. Убираем пингвина (fileformat), оставляем только кодировку и тип файла
-        lualine_x = {'filetype'},
-
-        -- 3. Центральная секция с путём файла
-        lualine_c = {{function()
-            local root = vim.fs.root(0, {".git", "package.json", "Makefile"})
-            if root then
-                return "📁 " .. vim.fn.fnamemodify(root, ":t")
-            end
-            return ""
-        end}, {
-            "filename",
-            path = 1
         }}
     }
-
 }

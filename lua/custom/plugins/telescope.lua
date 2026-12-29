@@ -14,7 +14,15 @@ telescope.setup {
     defaults = {
         mappings = {
             i = {
-                ['<Esc>'] = actions.close
+                ['<Esc>'] = actions.close,
+                ['<C-j>'] = actions.move_selection_next,
+                ['<C-k>'] = actions.move_selection_previous,
+                ['<C-l>'] = actions.select_default
+            },
+            n = {
+                ['<C-j>'] = actions.move_selection_next,
+                ['<C-k>'] = actions.move_selection_previous,
+                ['<C-l>'] = actions.select_default
             }
         },
         buffer_previewer_maker = function(filepath, bufnr, opts)
