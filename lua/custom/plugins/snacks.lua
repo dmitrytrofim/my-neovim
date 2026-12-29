@@ -42,6 +42,29 @@ end
 
 vim.g.snacks_animate = false
 
+local function snacks_preview_scroll(dir)
+    return function(picker)
+        local win = picker.preview and picker.preview.win and picker.preview.win.win
+        if not (win and vim.api.nvim_win_is_valid(win)) then
+            return
+        end
+        vim.api.nvim_win_call(win, function()
+            if dir == 'left' or dir == 'right' then
+                local view = vim.fn.winsaveview()
+                local delta = dir == 'right' and 15 or -15
+                view.leftcol = math.max(0, view.leftcol + delta)
+                vim.fn.winrestview(view)
+            elseif dir == 'down' then
+                local tc = vim.api.nvim_replace_termcodes('20<C-e>', true, false, true)
+                vim.cmd('normal! ' .. tc)
+            elseif dir == 'up' then
+                local tc = vim.api.nvim_replace_termcodes('20<C-y>', true, false, true)
+                vim.cmd('normal! ' .. tc)
+            end
+        end)
+    end
+end
+
 snacks.setup {
     -- Включаем модуль image: в Neovide без Kitty-протокола он автоматически
     -- подхватит chafa или конвертацию для превью в пикерах
@@ -53,14 +76,23 @@ snacks.setup {
     },
     picker = {
         enabled = true,
+        previewers = {
+            diff = {
+                wo = {
+                    wrap = false
+                }
+            }
+        },
+        actions = {
+            preview_scroll_left = snacks_preview_scroll('left'),
+            preview_scroll_right = snacks_preview_scroll('right'),
+            preview_scroll_down = snacks_preview_scroll('down'),
+            preview_scroll_up = snacks_preview_scroll('up')
+        },
         win = {
-            list = {
-                keys = {
-                    ['l'] = 'confirm',
-                    ['h'] = 'close',
-                    ['d'] = 'bufdelete',
-                    ['<C-d>'] = 'preview_scroll_down',
-                    ['<C-u>'] = 'preview_scroll_up'
+            preview = {
+                wo = {
+                    wrap = false
                 }
             },
             input = {
@@ -77,14 +109,38 @@ snacks.setup {
                         'close',
                         mode = {'n'}
                     },
-                    ['<C-d>'] = {
+                    ['<A-m>'] = {
+                        'toggle_maximize',
+                        mode = {'n'}
+                    },
+                    ['<C-h>'] = {
+                        'preview_scroll_left',
+                        mode = {'i', 'n'}
+                    },
+                    ['<C-l>'] = {
+                        'preview_scroll_right',
+                        mode = {'i', 'n'}
+                    },
+                    ['<C-j>'] = {
                         'preview_scroll_down',
                         mode = {'i', 'n'}
                     },
-                    ['<C-u>'] = {
+                    ['<C-k>'] = {
                         'preview_scroll_up',
                         mode = {'i', 'n'}
                     }
+                }
+            },
+            list = {
+                keys = {
+                    ['l'] = 'confirm',
+                    ['h'] = 'close',
+                    ['d'] = 'bufdelete',
+                    ['m'] = 'toggle_maximize',
+                    ['<C-h>'] = 'preview_scroll_left',
+                    ['<C-l>'] = 'preview_scroll_right',
+                    ['<C-j>'] = 'preview_scroll_down',
+                    ['<C-k>'] = 'preview_scroll_up'
                 }
             }
         },

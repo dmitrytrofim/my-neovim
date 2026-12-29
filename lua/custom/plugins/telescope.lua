@@ -8,21 +8,72 @@ vim.pack.add {gh 'nvim-lua/plenary.nvim', gh 'nvim-telescope/telescope.nvim',
 
 local telescope = require('telescope')
 local actions = require('telescope.actions')
+local action_layout = require('telescope.actions.layout')
+local action_state = require('telescope.actions.state')
 local previewers = require('telescope.previewers')
+
+local function telescope_preview_scroll(dir)
+    return function(prompt_bufnr)
+        local picker = action_state.get_current_picker(prompt_bufnr)
+        local win = picker and picker.previewer and picker.previewer.state and picker.previewer.state.winid
+        if not (win and vim.api.nvim_win_is_valid(win)) then
+            return
+        end
+        vim.api.nvim_win_call(win, function()
+            if dir == 'left' or dir == 'right' then
+                local view = vim.fn.winsaveview()
+                local delta = dir == 'right' and 15 or -15
+                view.leftcol = math.max(0, view.leftcol + delta)
+                vim.fn.winrestview(view)
+            elseif dir == 'down' then
+                local tc = vim.api.nvim_replace_termcodes('20<C-e>', true, false, true)
+                vim.cmd('normal! ' .. tc)
+            elseif dir == 'up' then
+                local tc = vim.api.nvim_replace_termcodes('20<C-y>', true, false, true)
+                vim.cmd('normal! ' .. tc)
+            end
+        end)
+    end
+end
 
 telescope.setup {
     defaults = {
+        cycle_layout_list = {{
+            layout_strategy = 'vertical',
+            layout_config = {
+                width = 0.96,
+                height = 0.96,
+                preview_height = 0.75,
+                mirror = false
+            }
+        }, {
+            layout_strategy = 'horizontal',
+            layout_config = {
+                width = 0.80,
+                height = 0.80,
+                preview_width = 0.55
+            }
+        }},
+
         mappings = {
             i = {
-                ['<Esc>'] = actions.close,
-                ['<C-j>'] = actions.move_selection_next,
-                ['<C-k>'] = actions.move_selection_previous,
-                ['<C-l>'] = actions.select_default
+                ['<Esc>'] = false,
+                ['<A-m>'] = action_layout.cycle_layout_next,
+                ['<C-h>'] = telescope_preview_scroll('left'),
+                ['<C-l>'] = telescope_preview_scroll('right'),
+                ['<C-j>'] = telescope_preview_scroll('down'),
+                ['<C-k>'] = telescope_preview_scroll('up')
+
             },
             n = {
-                ['<C-j>'] = actions.move_selection_next,
-                ['<C-k>'] = actions.move_selection_previous,
-                ['<C-l>'] = actions.select_default
+                ['<Esc>'] = actions.close,
+                ['l'] = actions.select_default,
+                ['m'] = action_layout.cycle_layout_next,
+                ['<C-h>'] = telescope_preview_scroll('left'),
+                ['<C-l>'] = telescope_preview_scroll('right'),
+                ['<C-j>'] = telescope_preview_scroll('down'),
+                ['<C-k>'] = telescope_preview_scroll('up')
+
             }
         },
         buffer_previewer_maker = function(filepath, bufnr, opts)
