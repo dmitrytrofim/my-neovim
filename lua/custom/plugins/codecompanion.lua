@@ -1,4 +1,3 @@
--- lua/custom/plugins/codecompanion.lua
 local function gh(repo)
     return 'https://github.com/' .. repo
 end
@@ -85,7 +84,6 @@ require('codecompanion').setup {
     }
 }
 
--- Хоткеи
 vim.keymap.set('n', '<leader>ai', '<cmd>CodeCompanionChat Toggle<cr>', {
     desc = 'AI: Chat'
 })
@@ -96,7 +94,6 @@ vim.keymap.set({'n', 'v'}, '<leader>ae', '<cmd>CodeCompanion<cr>', {
     desc = 'AI: Inline Edit'
 })
 
--- В самый низ lua/custom/plugins/codecompanion.lua
 vim.api.nvim_create_autocmd('User', {
     pattern = 'CodeCompanionChatCreated',
     callback = function(args)
