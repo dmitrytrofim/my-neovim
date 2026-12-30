@@ -8,6 +8,7 @@ vim.pack.add {'https://github.com/stevearc/conform.nvim'}
 -- чтобы он работал в проектах без локального .prettierrc
 local default_prettierrc = vim.fn.stdpath('cache') .. '/default.prettierrc.json'
 vim.fn.writefile({vim.json.encode({
+    printWidth = 120,
     tabWidth = vars.indent_width,
     useTabs = false,
     htmlWhitespaceSensitivity = 'ignore',

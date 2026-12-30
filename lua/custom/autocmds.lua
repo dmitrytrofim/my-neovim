@@ -170,15 +170,6 @@ vim.api.nvim_create_autocmd('SessionLoadPost', {
     end
 })
 
--- Hover-подсказка при удержании курсора
-vim.api.nvim_create_autocmd("CursorHold", {
-    callback = function()
-        vim.diagnostic.open_float(nil, {
-            focusable = false
-        })
-    end
-})
-
 local inlay_hints_group = vim.api.nvim_create_augroup("DisableInlayHints", {
     clear = true
 })

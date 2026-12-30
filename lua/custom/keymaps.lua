@@ -370,3 +370,29 @@ vim.keymap.set('n', '<leader>oh', function()
 end, {
     desc = 'Open Neovim Cheatsheet'
 })
+
+-- Найти все git-конфликты и открыть в Quickfix (<leader>hc)
+vim.keymap.set('n', '<leader>hc', function()
+    local output = vim.fn.systemlist('git grep -n "^<<<<<<< "')
+    if vim.v.shell_error ~= 0 or #output == 0 then
+        vim.notify('Git-конфликты не найдены', vim.log.levels.INFO)
+        return
+    end
+    vim.fn.setqflist({}, ' ', {
+        title = 'Git Conflicts',
+        lines = output,
+        efm = '%f:%l:%m'
+    })
+    vim.cmd('copen')
+    vim.cmd('cc 1')
+end, {
+    desc = 'Git [C]onflicts (список конфликтов)'
+})
+
+vim.keymap.set('n', 'gl', function()
+    vim.diagnostic.open_float(nil, {
+        focusable = true
+    })
+end, {
+    desc = 'Show line diagnostics'
+})
