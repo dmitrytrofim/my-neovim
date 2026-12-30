@@ -358,3 +358,15 @@ end, {
 vim.keymap.set({'n', 'v'}, '<Space>', '<Nop>', {
     silent = true
 })
+
+-- Открыть шпаргалку по Neovim
+vim.keymap.set('n', '<leader>oh', function()
+    local path = vim.fn.stdpath('config') .. '/cheatsheet.md'
+    vim.cmd('vsplit ' .. vim.fn.fnameescape(path))
+    vim.keymap.set('n', 'q', '<cmd>close<cr>', {
+        buffer = true,
+        silent = true
+    })
+end, {
+    desc = 'Open Neovim Cheatsheet'
+})
