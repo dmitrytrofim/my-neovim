@@ -1,7 +1,9 @@
 -- lua/custom/plugins/codecompanion.lua
-vim.pack
-    .add {'https://github.com/olimorris/codecompanion.nvim', 'https://github.com/nvim-lua/plenary.nvim' -- treesitter у нас уже есть в базовом init.lua, но если нужно, можно добавить
-}
+local function gh(repo)
+    return 'https://github.com/' .. repo
+end
+
+vim.pack.add {gh 'olimorris/codecompanion.nvim', gh 'nvim-lua/plenary.nvim'}
 
 local concise_prompt = [[
 You are a concise coding assistant inside Neovim.
@@ -31,12 +33,12 @@ require('codecompanion').setup {
                         model = {
                             default = 'deepseek/deepseek-v4.1-flash',
                             choices = {
+                                ['openrouter/free'] = {},
                                 ['deepseek/deepseek-v4.1-flash'] = {
                                     opts = {
                                         can_reason = true
                                     }
-                                },
-                                ['openrouter/free'] = {}
+                                }
                             }
                         }
                     }
@@ -50,16 +52,19 @@ require('codecompanion').setup {
                 name = 'openrouter',
                 model = 'openrouter/free'
             },
-            opts = {
-                system_prompt = function()
-                    return concise_prompt
-                end
+            keymaps = {
+                send = {
+                    modes = {
+                        n = '<F5>',
+                        i = '<F5>'
+                    }
+                }
             },
             tools = {
                 opts = {
                     default_tools = {},
                     system_prompt = {
-                        enabled = false
+                        enabled = true
                     }
                 }
             }
@@ -69,9 +74,15 @@ require('codecompanion').setup {
                 name = 'openrouter',
                 model = 'deepseek/deepseek-v4.1-flash'
             }
+        },
+        background = {
+            chat = {
+                opts = {
+                    enabled = false
+                }
+            }
         }
     }
-
 }
 
 -- Хоткеи
@@ -83,4 +94,24 @@ vim.keymap.set('n', '<leader>aa', '<cmd>CodeCompanionActions<cr>', {
 })
 vim.keymap.set({'n', 'v'}, '<leader>ae', '<cmd>CodeCompanion<cr>', {
     desc = 'AI: Inline Edit'
+})
+
+-- В самый низ lua/custom/plugins/codecompanion.lua
+vim.api.nvim_create_autocmd('User', {
+    pattern = 'CodeCompanionChatCreated',
+    callback = function(args)
+        local chat = require('codecompanion').buf_get_chat(args.data.bufnr)
+        if chat then
+            -- Удаляем дефолтный системный промпт на 396 токенов и ставим свой
+            chat.messages = vim.tbl_filter(function(msg)
+                return msg.role ~= 'system'
+            end, chat.messages)
+            chat:add_message({
+                role = 'system',
+                content = concise_prompt
+            }, {
+                visible = false
+            })
+        end
+    end
 })

@@ -355,3 +355,6 @@ end, {
     desc = '[C]olor: HEX to [R]GBA'
 })
 
+vim.keymap.set({'n', 'v'}, '<Space>', '<Nop>', {
+    silent = true
+})
