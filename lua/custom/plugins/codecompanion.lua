@@ -30,10 +30,10 @@ require('codecompanion').setup {
                     },
                     schema = {
                         model = {
-                            default = 'deepseek/deepseek-v4.1-flash',
+                            default = 'deepseek/deepseek-v4.1-flash-1214',
                             choices = {
                                 ['openrouter/free'] = {},
-                                ['deepseek/deepseek-v4.1-flash'] = {
+                                ['deepseek/deepseek-v4.1-flash-1214'] = {
                                     opts = {
                                         can_reason = true
                                     }
@@ -71,7 +71,7 @@ require('codecompanion').setup {
         inline = {
             adapter = {
                 name = 'openrouter',
-                model = 'deepseek/deepseek-v4.1-flash'
+                model = 'deepseek/deepseek-v4.1-flash-1214'
             }
         },
         background = {
